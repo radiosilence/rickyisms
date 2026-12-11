@@ -1,6 +1,6 @@
 [package]
 name = "rickyism"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 description = "Prints a Rickyism of the day, for use as a shell MOTD"
 license = "MIT AND CC-BY-SA-3.0"
