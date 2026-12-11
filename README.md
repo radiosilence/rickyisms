@@ -11,11 +11,13 @@ Content is from the Trailer Park Boys Wiki under [CC BY-SA 3.0](https://creative
 `motd/` is a small CLI that prints one Rickyism per day, for a shell greeting or MOTD. It compiles `rickyisms.json` into the binary, so it needs no network or data files at runtime. The pick is the day number since the Unix epoch (UTC) modulo the list length, so it changes once a day and is the same on every machine; `--random` picks one at random instead. `-C/--no-correct` and `-E/--no-episode` hide what he meant and the episode. Colour is used only on a terminal and is disabled by `NO_COLOR`.
 
 ```sh
-brew install radiosilence/tap/rickyism
+mise use -g github:radiosilence/rickyisms
 echo rickyism >> ~/.zshrc
 ```
 
-The Homebrew formula installs bash, zsh and fish completions. From source, `cargo install --path motd`, then `rickyism --completions zsh > "${fpath[1]}/_rickyism"`; `--completions` also takes `elvish` and `powershell`.
+For zsh completions, `rickyism --completions zsh > "${fpath[1]}/_rickyism"`; `--completions` also takes `bash`, `fish`, `elvish` and `powershell`.
+
+It can also be installed with `brew install radiosilence/tap/rickyism`, which includes bash, zsh and fish completions, or from source with `cargo install --path motd`.
 
 ### Releasing
 
