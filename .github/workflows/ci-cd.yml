@@ -1,9 +1,10 @@
 name: CI/CD
 
-# CI checks and builds every change. CD runs on main when motd/Cargo.toml
-# carries a version that has no GitHub release yet: it publishes the release
-# with the binaries CI built, then rewrites the formula in
-# radiosilence/homebrew-tap. A manual run on main retries a failed release.
+# CI checks every change and builds it on main; a pull request builds nothing.
+# CD runs on main when motd/Cargo.toml carries a version that has no GitHub
+# release yet: it publishes the release with the binaries CI built, then
+# rewrites the formula in radiosilence/homebrew-tap. A manual run on main
+# retries a failed release.
 on:
   push:
     branches: [main]
@@ -75,11 +76,13 @@ jobs:
       - run: cargo fmt -- --check
       - run: cargo clippy --locked --all-targets -- -D warnings
 
-  # Static Linux binaries on every change; they are what a release attaches.
+  # Static Linux binaries on every push to main; they are what a release
+  # attaches.
   build-linux:
     name: Build ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
     needs: changes
+    if: github.event_name != 'pull_request'
     timeout-minutes: 20
     strategy:
       fail-fast: false
@@ -114,15 +117,15 @@ jobs:
           path: rickyism-${{ matrix.name }}.tar.gz
           retention-days: ${{ needs.changes.outputs.release == 'true' && 90 || 7 }}
 
-  # macOS runners are scarce and Linux already checks the code, so the macOS
-  # binary is built only for a release. It is Developer ID signed and
-  # notarised; the notarise action fails when a signing secret is missing, so
-  # a release never ships an unsigned binary.
+  # Built on every push to main, never on a pull request, since macOS runners
+  # are scarce. A release's is Developer ID signed and notarised; the notarise
+  # action fails when a signing secret is missing, so a release never ships an
+  # unsigned binary.
   build-macos:
     name: Build macos-arm64
     runs-on: macos-latest
     needs: changes
-    if: needs.changes.outputs.release == 'true'
+    if: github.event_name != 'pull_request'
     timeout-minutes: 30
     env:
       TARGET: aarch64-apple-darwin
@@ -133,6 +136,7 @@ jobs:
           toolchain: stable
       - run: cargo build --release --locked --target "$TARGET"
       - name: Sign and notarise
+        if: needs.changes.outputs.release == 'true'
         uses: radiosilence/blit-workflows/macos-notarise@c8a650dfa5a0fbe012c61eab28f615c1983aee18
         with:
           binaries: |
@@ -152,7 +156,7 @@ jobs:
         with:
           name: rickyism-macos-arm64
           path: rickyism-macos-arm64.tar.gz
-          retention-days: 90
+          retention-days: ${{ needs.changes.outputs.release == 'true' && 90 || 7 }}
 
   # The one status for branch protection to require.
   checks:
