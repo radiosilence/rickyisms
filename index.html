@@ -129,9 +129,10 @@ h1 .tm { color: var(--amber); }
   text-transform: uppercase;
   margin: 0;
   text-shadow: 0 1px 0 rgba(0,0,0,.6);
-  word-break: break-word;
 }
-.board .said span { display: inline-block; animation: drop .35s cubic-bezier(.2,.8,.3,1.2) both; white-space: pre; }
+/* Words wrap whole; one wider than the board still breaks between its letters. */
+.board .said span { display: inline-block; }
+.board .said span span { animation: drop .35s cubic-bezier(.2,.8,.3,1.2) both; }
 @keyframes drop { from { transform: translateY(-14px) rotate(-6deg); opacity: 0; } to { transform: none; opacity: 1; } }
 .board .meant {
   margin: 14px 0 0;
@@ -263,7 +264,7 @@ footer { padding: 30px 0 50px; color: var(--ink-3); font-size: 13px; }
   html { scroll-padding-top: 170px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .board .said span { animation: none; }
+  .board .said span span { animation: none; }
   .card { transition: none; }
   html { scroll-behavior: auto; }
 }
@@ -405,8 +406,10 @@ let current, bag = [];
 function nextBoard() {
   if (!bag.length) bag = DATA.map(d => d.i).sort(() => Math.random() - .5);
   current = DATA[bag.pop()];
-  $("#boardSaid").innerHTML = current.s.split("").map((ch, i) =>
-    `<span style="animation-delay:${Math.min(i * 18, 700)}ms">${ch === " " ? " " : esc(ch)}</span>`).join("");
+  let i = 0;
+  $("#boardSaid").innerHTML = current.s.split(/\s+/).map(word =>
+    `<span>${Array.from(word, ch =>
+      `<span style="animation-delay:${Math.min(i++ * 18, 700)}ms">${esc(ch)}</span>`).join("")}</span>`).join(" ");
   $("#boardMeant").innerHTML = `<b>He meant</b>${esc(current.a)}`;
 }
 
